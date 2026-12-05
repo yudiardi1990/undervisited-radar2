@@ -72,7 +72,7 @@ def solve(data):
     week = statistics.median(ratios) if ratios else 0.0
     if week < 0.95:
         return []
-    k = 6 if week < 1.03 else (7 if week < 1.15 else 10)
+    k = 3 if week < 1.03 else (7 if week < 1.15 else 10)
     scored = []
     for g in games:
         try:

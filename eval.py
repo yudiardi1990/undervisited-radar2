@@ -49,6 +49,19 @@ def run_case(cid):
     return picks, truth, score(picks, truth)
 
 
+def breakout_truth(cid):
+    ref = os.path.join(KIT, "reference", cid + ".out")
+    try:
+        with open(ref, "r", encoding="utf-8") as f:
+            expected = json.load(f)
+        truth = expected.get("breakouts")
+        if not isinstance(truth, list):
+            truth = expected.get("ranked") or []
+        return len(truth) > 0
+    except Exception:
+        return False
+
+
 def main():
     os.makedirs(EV_DIR, exist_ok=True)
     scores = []
@@ -57,6 +70,9 @@ def main():
         scores.append(s)
         print("%s score %.4f picks=%s truth=%s" % (cid, s, picks, truth))
     print("mean %.4f" % (sum(scores) / len(scores)))
+    breakout = [(cid, s) for cid, s in zip(IDS, scores) if breakout_truth(cid)]
+    hits = sum(1 for _, s in breakout if s >= 0.2)
+    print("expected points %d/%d" % (hits, len(breakout)))
 
 
 if __name__ == "__main__":
